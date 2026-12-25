@@ -1,0 +1,84 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  clearMockEmails,
+  confirmationEmail,
+  isMockEmail,
+  sendEmail,
+} from "@/lib/email";
+import { isValidEmail, sha256 } from "@/lib/crypto";
+
+afterEach(() => {
+  clearMockEmails();
+  vi.unstubAllGlobals();
+  process.env.EMAIL_MODE = "mock";
+  delete process.env.RESEND_API_KEY;
+});
+
+describe("email", () => {
+  it("defaults to mock mode", () => {
+    process.env.EMAIL_MODE = "mock";
+    expect(isMockEmail()).toBe(true);
+  });
+
+  it("sends via Resend in live mode", async () => {
+    process.env.EMAIL_MODE = "live";
+    process.env.RESEND_API_KEY = "re_test";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => "",
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await sendEmail({
+      to: "a@b.co",
+      subject: "Hi",
+      html: "<p>hi</p>",
+      text: "hi",
+      headers: { "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+    });
+    expect(fetchMock).toHaveBeenCalled();
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.from).toBe("updates@send.zk0.bot");
+    expect(body.headers["List-Unsubscribe-Post"]).toBe(
+      "List-Unsubscribe=One-Click",
+    );
+  });
+
+  it("throws in live mode without an API key", async () => {
+    process.env.EMAIL_MODE = "live";
+    await expect(
+      sendEmail({ to: "a@b.co", subject: "x", html: "x", text: "x" }),
+    ).rejects.toThrow(/RESEND_API_KEY/);
+  });
+
+  it("surfaces Resend HTTP errors", async () => {
+    process.env.EMAIL_MODE = "live";
+    process.env.RESEND_API_KEY = "re_test";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        text: async () => "boom",
+      }),
+    );
+    await expect(
+      sendEmail({ to: "a@b.co", subject: "x", html: "x", text: "x" }),
+    ).rejects.toThrow(/Resend failed/);
+  });
+
+  it("confirmation email includes list-unsubscribe headers", () => {
+    const mail = confirmationEmail("a@b.co", "conf", "unsub");
+    expect(mail.headers!["List-Unsubscribe"]).toContain("unsub");
+    expect(mail.headers!["List-Unsubscribe-Post"]).toBe(
+      "List-Unsubscribe=One-Click",
+    );
+  });
+});
+
+describe("crypto", () => {
+  it("hashes stably and validates email", () => {
+    expect(sha256("abc")).toHaveLength(64);
+    expect(isValidEmail("ok@zk0.bot")).toBe(true);
+    expect(isValidEmail("bad")).toBe(false);
+  });
+});
