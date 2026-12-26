@@ -1,5 +1,6 @@
-import { FOOTER_COPY, SITE_URL, DEFAULT_OG, absoluteUrl } from "@/lib/site";
+import { INNER_FOOTER_COPY, SITE_URL, DEFAULT_OG, absoluteUrl } from "@/lib/site";
 import type { MdPage } from "@/lib/markdown";
+import { MermaidInit } from "@/components/MermaidInit";
 
 export function markdownMetadata(page: MdPage, path: string) {
   const og = page.ogImage || DEFAULT_OG;
@@ -30,6 +31,7 @@ export function MarkdownPage({ page }: { page: MdPage }) {
           dangerouslySetInnerHTML={{ __html: page.html }}
         />
       </main>
+      <MermaidInit />
       <footer className="site-footer">
         <div className="navigation subtle">
           <h3>Navigation</h3>
@@ -67,7 +69,7 @@ export function MarkdownPage({ page }: { page: MdPage }) {
         </div>
         <div className="footer-bottom">
           <p>
-            {FOOTER_COPY}{" "}
+            {INNER_FOOTER_COPY}{" "}
             <a href="https://discord.gg/dhMnEne7RP">Discord</a> |{" "}
             <a href="/LICENSE">License</a>
           </p>

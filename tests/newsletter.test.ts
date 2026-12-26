@@ -33,8 +33,8 @@ beforeEach(() => {
   process.env.SITE_URL = "https://zk0.bot";
 });
 
-function tokenFromEmail(): { confirm: string; unsub: string } {
-  const mail = getMockEmails()[0]!;
+function tokenFromEmail(index = 0): { confirm: string; unsub: string } {
+  const mail = getMockEmails()[index]!;
   const confirm = mail.html.match(/token=([a-f0-9]+)/)![1]!;
   const unsub = mail.headers!["List-Unsubscribe"]!.match(/token=([a-f0-9]+)/)![1]!;
   return { confirm, unsub };
@@ -66,7 +66,9 @@ describe("newsletter subscribe", () => {
     expect(mail.headers!["List-Unsubscribe-Post"]).toBe(
       "List-Unsubscribe=One-Click",
     );
-    expect(mail.headers!["List-Unsubscribe"]).toContain("unsubscribe");
+    expect(mail.headers!["List-Unsubscribe"]).toContain(
+      "/api/newsletter/unsubscribe/",
+    );
   });
 
   it("rate-limits after 5 requests in the window", async () => {
@@ -203,7 +205,7 @@ describe("unsubscribe", () => {
     const { unsub } = tokenFromEmail();
     const post = await unsubPost(
       new Request(
-        `https://zk0.bot/api/newsletter/unsubscribe?token=${unsub}`,
+        `https://zk0.bot/api/newsletter/unsubscribe/?token=${unsub}`,
         {
           method: "POST",
           headers: {
@@ -214,8 +216,55 @@ describe("unsubscribe", () => {
       ),
     );
     expect(post.status).toBe(200);
+    expect(post.status).toBeLessThan(300);
     const json = await post.json();
     expect(json).toEqual({ success: true, unsubscribed: true });
+    expect(mem.subs[0]!.status).toBe("unsubscribed");
+  });
+
+  it("pending resubmit uses the latest List-Unsubscribe token", async () => {
+    await subscribe("again@zk0.bot", "", "5.5.5.5");
+    await subscribe("again@zk0.bot", "", "5.5.5.5");
+    const first = tokenFromEmail(0);
+    const second = tokenFromEmail(1);
+    expect(second.unsub).not.toBe(first.unsub);
+    const post = await unsubPost(
+      new Request(
+        `https://zk0.bot/api/newsletter/unsubscribe/?token=${second.unsub}`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/x-www-form-urlencoded",
+          },
+          body: "List-Unsubscribe=One-Click",
+        },
+      ),
+    );
+    expect(post.status).toBe(200);
+    expect(mem.subs[0]!.status).toBe("unsubscribed");
+  });
+
+  it("confirmed resubmit uses the latest List-Unsubscribe token", async () => {
+    await subscribe("conf2@zk0.bot", "", "6.6.6.6");
+    const first = tokenFromEmail(0);
+    expect(await confirmToken(first.confirm)).toBe(true);
+    expect(mem.subs[0]!.status).toBe("confirmed");
+    await subscribe("conf2@zk0.bot", "", "6.6.6.6");
+    expect(mem.subs[0]!.status).toBe("confirmed");
+    const second = tokenFromEmail(1);
+    const post = await unsubPost(
+      new Request(
+        `https://zk0.bot/api/newsletter/unsubscribe/?token=${second.unsub}`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/x-www-form-urlencoded",
+          },
+          body: "List-Unsubscribe=One-Click",
+        },
+      ),
+    );
+    expect(post.status).toBe(200);
     expect(mem.subs[0]!.status).toBe("unsubscribed");
   });
 

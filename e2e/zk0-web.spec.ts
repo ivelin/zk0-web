@@ -30,6 +30,46 @@ test("homepage featured article, theme, newsletter, and get-zk0bot.sh", async ({
   expect(script.status()).toBe(200);
   expect(script.headers()["content-type"]).toContain("text/plain");
   expect(await script.text()).toContain("#!/bin/bash");
+
+  const bodyStyle = await page.evaluate(() => {
+    const s = getComputedStyle(document.body);
+    return { font: s.fontFamily, margin: s.margin };
+  });
+  expect(bodyStyle.font.startsWith("-apple-system")).toBeTruthy();
+  expect(bodyStyle.margin).toBe("0px");
+
+  const jsonLd = await page
+    .locator('script[type="application/ld+json"]')
+    .first()
+    .textContent();
+  expect(jsonLd).toContain('"@type":"Organization"');
+  expect(jsonLd).toContain('"@type":"WebSite"');
+  expect(jsonLd).toContain('"@type":"SoftwareSourceCode"');
+});
+
+test("architecture mermaid, full roadmap, and 375px overflow", async ({
+  page,
+}) => {
+  await page.goto("/docs/architecture/");
+  await expect(page.locator(".mermaid svg").first()).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.locator("body")).not.toContainText("flowchart TD");
+
+  await page.goto("/docs/roadmap/");
+  await expect(page.locator("h1")).toContainText("Start slow");
+  await expect(page.locator("h1")).toContainText("Compound");
+  expect(await page.title()).toMatch(/Roadmap/i);
+  expect(await page.content()).not.toContain("source: docs/ROADMAP.html");
+
+  for (const path of ["/docs/installation/", "/docs/running/", "/archive/fl-era/"]) {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    );
+    expect(overflow, `${path} overflows at 375px`).toBeTruthy();
+  }
 });
 
 test("confirm and unsubscribe pages expose POST forms only", async ({ page }) => {

@@ -68,8 +68,7 @@ function handleQuery(text: string, params: unknown[] = []) {
       if (found.status !== "confirmed") found.status = "pending";
       found.confirm_token_hash = confirmHash;
       found.confirm_token_expires_at = expires;
-      found.unsubscribe_token_hash =
-        found.unsubscribe_token_hash || unsubHash;
+      found.unsubscribe_token_hash = unsubHash;
       found.unsubscribed_at = null;
     }
     return rowCount(1);

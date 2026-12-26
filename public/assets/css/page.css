@@ -10,6 +10,13 @@ body {
   margin: 0 auto;
   padding: 2rem 1.25rem 3rem;
 }
+.page-content,
+.page-content a,
+.page-content li,
+.page-content p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .page-content img,
 .page-content video {
   max-width: 100%;
@@ -21,6 +28,11 @@ body {
   color: #f4f1ea;
   padding: 1rem;
   border-radius: 8px;
+}
+.page-content :not(pre) > code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 .page-content table {
   width: 100%;
@@ -47,6 +59,10 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 1rem;
+}
+.navigation a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .footer-bottom {
   color: #666;

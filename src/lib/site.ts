@@ -8,6 +8,9 @@ export const DEFAULT_OG =
 export const FOOTER_COPY =
   "© 2026 CocoonHive LLC (zk0). Built with Flower, LeRobot, and SmolVLA.";
 
+export const INNER_FOOTER_COPY =
+  "© 2026 CocoonHive LLC dba zk0. Powered by Flower, LeRobot, and SmolVLA.";
+
 export const SITEMAP_PATHS = [
   "/",
   "/agents/",

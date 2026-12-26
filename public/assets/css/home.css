@@ -87,7 +87,8 @@ html {
   scrollbar-color: var(--border-strong) var(--bg);
 }
 
-body.zk0-home {
+body.zk0-home,
+body:has(.zk0-home) {
   margin: 0;
   padding: 0;
   background: var(--bg);

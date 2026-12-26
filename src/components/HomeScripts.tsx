@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 export function HomeScripts() {
   useEffect(() => {
+    document.body.classList.add("zk0-home");
     const toggle = document.getElementById("z-theme-toggle");
     const onToggle = () => {
       const root = document.documentElement;
@@ -115,7 +116,7 @@ export function HomeScripts() {
       }
       if (submitBtn) submitBtn.disabled = true;
       setStatus("Subscribing...", "");
-      fetch("/api/newsletter", {
+      fetch("/api/newsletter/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, website }),
@@ -151,6 +152,7 @@ export function HomeScripts() {
     document.body.appendChild(script);
 
     return () => {
+      document.body.classList.remove("zk0-home");
       toggle?.removeEventListener("click", onToggle);
       menuBtn?.removeEventListener("click", onMenu);
       btn?.removeEventListener("click", onReg);

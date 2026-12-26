@@ -13,7 +13,7 @@ export default async function ConfirmPage({
           Click the button below to confirm you want zk0.bot newsletter
           updates. Mail scanners that prefetch this page will not subscribe you.
         </p>
-        <form method="POST" action="/api/newsletter/confirm">
+        <form method="POST" action="/api/newsletter/confirm/">
           <input type="hidden" name="token" value={token} />
           <button type="submit">Confirm my email</button>
         </form>

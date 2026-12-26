@@ -69,6 +69,9 @@ describe("email", () => {
   it("confirmation email includes list-unsubscribe headers", () => {
     const mail = confirmationEmail("a@b.co", "conf", "unsub");
     expect(mail.headers!["List-Unsubscribe"]).toContain("unsub");
+    expect(mail.headers!["List-Unsubscribe"]).toMatch(
+      /\/api\/newsletter\/unsubscribe\/\?token=/,
+    );
     expect(mail.headers!["List-Unsubscribe-Post"]).toBe(
       "List-Unsubscribe=One-Click",
     );

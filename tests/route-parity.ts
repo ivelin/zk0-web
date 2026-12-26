@@ -46,6 +46,15 @@ async function check(path: string) {
         throw new Error(`${path} content-type ${ct}`);
       }
     }
+    if (path === "/docs/roadmap/") {
+      const body = await res.text();
+      if (!body.includes("Start slow") || !body.includes("Compound")) {
+        throw new Error(`${path} missing full roadmap copy`);
+      }
+      if (body.includes("source: docs/ROADMAP.html")) {
+        throw new Error(`${path} still serving stub`);
+      }
+    }
     return;
   }
   if (res.status === 308) {
@@ -72,6 +81,19 @@ async function main() {
       console.error("FAIL", (err as Error).message);
     }
   }
+  const unsub = await fetch(`${BASE}/api/newsletter/unsubscribe/?token=parity`, {
+    method: "POST",
+    redirect: "manual",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "List-Unsubscribe=One-Click",
+  });
+  if (unsub.status >= 300 && unsub.status < 400) {
+    failures.push(`one-click POST 3xx ${unsub.status}`);
+    console.error("FAIL one-click POST 3xx", unsub.status);
+  } else {
+    console.log("OK one-click POST status", unsub.status);
+  }
+
   if (failures.length) {
     process.exit(1);
   }

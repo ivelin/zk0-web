@@ -66,7 +66,7 @@ export async function subscribe(
          end,
          confirm_token_hash = excluded.confirm_token_hash,
          confirm_token_expires_at = excluded.confirm_token_expires_at,
-         unsubscribe_token_hash = coalesce(newsletter_subscribers.unsubscribe_token_hash, excluded.unsubscribe_token_hash),
+         unsubscribe_token_hash = excluded.unsubscribe_token_hash,
          unsubscribed_at = null,
          updated_at = now()`,
       [email, confirmHash, expires.toISOString(), unsubHash],

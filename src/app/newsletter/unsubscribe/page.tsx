@@ -12,7 +12,7 @@ export default async function UnsubscribePage({
         <p>
           Click the button below to stop receiving zk0.bot newsletter emails.
         </p>
-        <form method="POST" action="/api/newsletter/unsubscribe">
+        <form method="POST" action="/api/newsletter/unsubscribe/">
           <input type="hidden" name="token" value={token} />
           <button type="submit">Unsubscribe</button>
         </form>

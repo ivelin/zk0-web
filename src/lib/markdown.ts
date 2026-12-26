@@ -58,11 +58,18 @@ export function rewriteDocLinks(md: string): string {
   return out;
 }
 
+export function mermaidFencesToDivs(md: string): string {
+  return md.replace(/```mermaid\n([\s\S]*?)```/g, "<div class=\"mermaid\">\n$1</div>");
+}
+
 export function loadMarkdown(relPath: string): MdPage {
   const file = path.join(process.cwd(), "content", relPath);
   const raw = fs.readFileSync(file, "utf8");
   const { data, body } = parseFrontmatter(raw);
-  const html = marked.parse(rewriteDocLinks(body), { async: false }) as string;
+  const html = marked.parse(
+    mermaidFencesToDivs(rewriteDocLinks(body)),
+    { async: false },
+  ) as string;
   return {
     title: data.title || "zk0",
     description: data.description || "",

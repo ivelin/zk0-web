@@ -8,7 +8,6 @@ const SLUGS = [
   "design-partners",
   "installation",
   "node-operators",
-  "roadmap",
   "running",
 ] as const;
 

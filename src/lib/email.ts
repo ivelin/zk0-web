@@ -60,7 +60,7 @@ export function confirmationEmail(
   unsubToken: string,
 ): EmailPayload {
   const confirmUrl = `${SITE_URL}/newsletter/confirm/?token=${encodeURIComponent(confirmToken)}`;
-  const unsubUrl = `${SITE_URL}/api/newsletter/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
+  const unsubUrl = `${SITE_URL}/api/newsletter/unsubscribe/?token=${encodeURIComponent(unsubToken)}`;
   return {
     to: email,
     subject: "Confirm your zk0.bot newsletter subscription",
