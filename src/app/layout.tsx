@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { SITE_URL, DEFAULT_OG, absoluteUrl } from "@/lib/site";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { SITE_URL, DEFAULT_OG } from "@/lib/site";
+import { socialImages } from "@/lib/og";
+
+const defaultSocial = socialImages(DEFAULT_OG);
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -13,13 +17,9 @@ export const metadata: Metadata = {
     siteName: "zk0",
     locale: "en_US",
     type: "website",
-    images: [{ url: absoluteUrl(DEFAULT_OG), width: 1344, height: 756 }],
+    images: defaultSocial.openGraph.images,
   },
-  twitter: {
-    card: "summary_large_image",
-    site: "@ivelini",
-    images: [absoluteUrl(DEFAULT_OG)],
-  },
+  twitter: defaultSocial.twitter,
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -44,7 +44,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <GoogleAnalytics />
+        {children}
+      </body>
     </html>
   );
 }

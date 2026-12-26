@@ -8,7 +8,7 @@
       <a href="#network">How it works</a>
       <a href="#hardware">Hardware</a>
       <a href="/evidence/">Public Results</a>
-      <a href="/field-notes/">Articles</a>
+      <a href="/insights/">Insights</a>
       <a href="/crew/">Crew</a>
       <a href="/agents/">For Agents</a>
       <a href="https://github.com/zk0bot/zk0">GitHub</a>
@@ -23,7 +23,7 @@
     <a href="#network">How it works</a>
     <a href="#hardware">Hardware</a>
     <a href="/evidence/">Public Results</a>
-    <a href="/field-notes/">Articles</a>
+    <a href="/insights/">Insights</a>
     <a href="/crew/">Crew</a>
     <a href="/agents/">For Agents</a>
     <a href="https://github.com/zk0bot/zk0">GitHub</a>
@@ -104,6 +104,26 @@
       </div>
     </div>
   </section>
+  <section class="z-section" id="status" aria-labelledby="z-status-title">
+    <div class="z-wrap">
+      <p class="z-kicker">Status</p>
+      <h2 class="z-h2" id="z-status-title">Where things stand today</h2>
+      <div class="z-status-strip">
+        <div class="z-status-item">
+          <span class="z-tx-badge">Sim-only</span>
+          <p>TX-101 and our 0/20 baseline were tested in simulation.</p>
+        </div>
+        <div class="z-status-item">
+          <span class="z-tx-badge">Internal real-bench</span>
+          <p>our own SO-101 arm on the bench, running pick and place without a leader arm.</p>
+        </div>
+        <div class="z-status-item">
+          <span class="z-tx-badge">External real-validated</span>
+          <p>0 external nodes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
   <section class="z-strip" aria-label="Talks and releases">
     <div class="z-wrap z-strip-inner">
       <span class="z-strip-label">Talks &amp; releases</span>
@@ -113,7 +133,7 @@
       <span class="z-strip-sep" aria-hidden="true">/</span>
       <a href="https://flower.ai/docs/examples/quickstart-lerobot.html">Flower &amp; LeRobot starter tutorial</a>
       <span class="z-strip-sep" aria-hidden="true">/</span>
-      <a href="#hardware">TX-101 Hardware (RC2)</a>
+      <a href="#hardware">TX-101 Hardware</a>
       <span class="z-strip-sep" aria-hidden="true">/</span>
       <a href="https://huggingface.co/zk0bot">Models &amp; datasets on Hugging Face</a>
     </div>
@@ -122,18 +142,26 @@
     <div class="z-wrap">
       <article class="z-article-feature">
         <a class="z-article-photo" href="/throw-the-leader-arm-away/">
-          <img src="/docs/images/throw-the-leader-arm-away/linkedin-og-1200x630-zk0.jpg" alt="SO-101 follower arm on the bench, trained for autonomous pick-and-place without a leader arm." width="1200" height="630">
+          <img src="/docs/images/throw-the-leader-arm-away/linkedin-og-1200x630-zk0.jpg" alt="The SO-101 follower arm on the bench." width="1200" height="630">
         </a>
         <div class="z-article-body">
           <p class="z-kicker">Featured Article &middot; Field Notes</p>
           <h2 class="z-h2" id="z-featured-article-title">Throw the Leader Arm Away: SO-101 Pick-and-Place Without Teleop</h2>
-          <p class="z-section-lead">How we trained an autonomous SO-101 pick-and-place policy from physics simulation without a leader arm or human teleoperation.</p>
+          <p class="z-section-lead">An agent drove our SO-101 follower arm through a pick and place using two fixed cameras, without the leader arm.</p>
           <div class="z-article-cta">
             <a class="z-btn z-btn-primary" href="/throw-the-leader-arm-away/">Read the article &rarr;</a>
-            <a class="z-hero-sublink" href="/field-notes/">All articles &amp; field notes &rarr;</a>
+            <a class="z-hero-sublink" href="/insights/">All insights &rarr;</a>
           </div>
         </div>
       </article>
+    </div>
+  </section>
+  <section class="z-section z-section-alt" id="insights" aria-labelledby="z-insights-title">
+    <div class="z-wrap">
+      <p class="z-kicker">Insights</p>
+      <h2 class="z-h2" id="z-insights-title">From the bench and the repo</h2>
+      <p class="z-section-lead">Insights: Engineering write-ups from the bench and repo, starting with SO-101 pick and place without the leader arm.</p>
+      <p><a class="z-btn z-btn-ghost" href="/insights/">Browse insights &rarr;</a></p>
     </div>
   </section>
   <section class="z-section" id="community">
@@ -365,99 +393,23 @@
     <div class="z-wrap">
       <p class="z-kicker">Floor 7 &middot; Hardware Design &amp; Prototyping</p>
       <h2 class="z-h2">The PC of robotics. Personal Autonomous Robot.</h2>
-      <p class="z-section-lead">Our hardware program aims for a durable, inexpensive, universally useful robot that entrepreneurs can assemble or buy at a reasonable price and put to work across many applications &mdash; positioned the way the PC enabled the internet and the iPhone enabled mobile. <strong>TX-101 is our first open design and a design release candidate (<code>RC2</code>, tag <code>rc2-physics-true-2026-12-20</code>), not a built or shipping robot.</strong> Physical bench tests (gates <code>G2&ndash;G15</code>) remain open before cutting metal, starting with motor bench testing (<code>G3</code>).</p>
-
-      <div class="z-tx-viewer-card" id="tx101-viewer-card" data-viewer-state="poster">
-        <div class="z-tx-stage">
-          <div class="z-tx-poster-wrap">
-            <img class="z-tx-poster" src="/assets/images/tx101-rc2-iso-wm.png" alt="TX-101 RC2 physics-true isometric x-ray render showing J1 turret belt, J2 72T and J3 inner 36T coaxial timing belts, rigid locked jackscrew idler, wiring harness, and DRV8873HPWPR driver board." width="1280" height="720">
-          </div>
-          <div class="z-tx-mount" hidden></div>
-        </div>
-
-        <div class="z-tx-bar">
-          <div class="z-tx-bar-meta">
-            <span class="z-tx-badge">RC2 Design Release Candidate</span>
-            <span class="z-tx-meta-note">Self-hosted MuJoCo 4.2.0 WebAssembly viewer (loads on click; requires WebGL 2)</span>
-            <span class="z-tx-status" id="z-tx101-status" role="status" aria-live="polite" hidden></span>
-          </div>
-          <div class="z-tx-bar-actions">
-            <button class="z-btn z-btn-primary z-tx-js-only" id="z-tx101-load-btn" type="button">Load interactive 3D simulation (~7.3 MB WASM)</button>
-            <button class="z-btn z-btn-ghost z-btn-sm z-tx-js-only" id="z-tx101-reset-btn" type="button" hidden>Return to still image</button>
-          </div>
-        </div>
-
-        <noscript>
-          <div class="z-tx-fallback" role="status">
-            <strong>The interactive 3D viewer couldn&rsquo;t start here &mdash; inspect the TX-101 design image above or browse the full files on GitHub.</strong>
-            <span>JavaScript is disabled. Inspect all MuJoCo 4.2.0 XML models, simulation reports, and the preliminary parts list (BOM) directly in <a href="https://github.com/zk0bot/tx-101/releases/tag/rc2-physics-true-2026-12-20" target="_blank" rel="noopener noreferrer">zk0bot/tx-101 (rc2-physics-true-2026-12-20)</a> or view renders and simulation videos in <a href="https://huggingface.co/datasets/zk0bot/tx-101-media" target="_blank" rel="noopener noreferrer">zk0bot/tx-101-media</a>.</span>
-          </div>
-        </noscript>
-
-        <div class="z-tx-fallback" id="z-tx101-fallback" role="status" aria-live="polite" hidden>
-          <strong>The interactive 3D viewer couldn&rsquo;t start here &mdash; inspect the TX-101 design image above or browse the full files on GitHub.</strong>
-          <span id="z-tx101-fallback-detail"></span>
-          <span class="z-tx-fallback-links">
-            <a href="https://github.com/zk0bot/tx-101/releases/tag/rc2-physics-true-2026-12-20" target="_blank" rel="noopener noreferrer">Browse zk0bot/tx-101 (RC2) &#8599;</a>
-            &middot;
-            <a href="https://github.com/zk0bot/tx-101/blob/main/BOM.md" target="_blank" rel="noopener noreferrer">Draft BOM (BOM.md) &#8599;</a>
-            &middot;
-            <a href="https://huggingface.co/datasets/zk0bot/tx-101-media" target="_blank" rel="noopener noreferrer">Renders &amp; videos (HF) &#8599;</a>
-          </span>
-        </div>
-
-        <div class="z-tx-disclosures">
-          <div class="z-tx-disc-item">
-            <strong>Design release candidate, not a built robot</strong>
-            <p>RC2 (<code>rc2-physics-true-2026-12-20</code>) has been tested in MuJoCo 4.2.0 simulation only. Physical bench tests (gates <code>G2&ndash;G15</code>) are open, starting with motor bench testing (<code>G3</code>); simulation is never presented as physical proof.</p>
-          </div>
-          <div class="z-tx-disc-item">
-            <strong>What the 3D preview simulates (and doesn&rsquo;t)</strong>
-            <p>Simulated live in WebAssembly: rigid-body motion, coaxial timing-belt geometry, joint controls, and x-ray inspection. Not simulated live here: <code>45 &deg;C</code> motor heat tests, regenerative power spikes (<code>G15</code>), belt wear (<code>G12</code>), or fingertip tactile calibration (<code>G11</code>).</p>
-          </div>
-          <div class="z-tx-disc-item">
-            <strong>Browser preview vs. full test numbers</strong>
-            <p>The browser preview uses WebGL rendering and local frame timing. Authoritative pass/fail numbers come from headless native MuJoCo 4.2.0 runs (<code>branch_results.json</code> and <code>SIM_VERIFICATION.md</code> in <code>zk0bot/tx-101</code>).</p>
-          </div>
-        </div>
+      <div class="z-badge-row">
+        <span class="z-tx-badge">Sim-only</span>
+        <span class="z-tx-badge">Not physically built yet</span>
+        <span class="z-tx-badge">G2–G15 open</span>
       </div>
-
-      <div class="z-tx-detail-grid">
-        <figure class="z-tx-closeup-frame">
-          <img src="/assets/images/tx101-rc2-belt-closeup-wm.png" alt="Close-up of TX-101 RC2 coaxial timing belt drivetrain showing J2 72T pulley (pitch radius 34.38 mm), J3 inner 36T pulley (pitch radius 17.19 mm), and rigid locked jackscrew idler." width="1280" height="720">
-          <figcaption class="z-hero-caption">
-            <span>Coaxial <strong>HTD-3M-324</strong> timing-belt drive: shoulder 72-tooth pulley (<code>r = 34.38 mm</code>), elbow inner 36-tooth pulley (<code>r = 17.19 mm</code>), and rigid locked jackscrew tensioner (no spring idlers).</span>
-          </figcaption>
-        </figure>
-        <div class="z-tx-specs">
-          <div class="z-role-card">
-            <div class="z-role-tag">Drivetrain &amp; Frame</div>
-            <h3>Three-belt coaxial SO-101 geometry</h3>
-            <p>Matches full SO-101 arm reach (<code>L1 = 116.0 mm</code>, <code>L2 = 135.0 mm</code>, elbow <code>&plusmn;97&deg;</code>) in boxed <code>5052-H32</code> / <code>6061-T6</code> aluminum with a default <code>50.4:1</code> drive ratio.</p>
-          </div>
-          <div class="z-role-card">
-            <div class="z-role-tag">MuJoCo 4.2.0 Simulation</div>
-            <h3>Pick-and-place &amp; impact screening</h3>
-            <p>Whole-task pick-and-place passes at clean (<code>&mu; = 1.2</code>) and dusty (<code>&mu; = 0.5</code>) friction. Against the <code>280 N</code> ISO/TS 15066 impact screening ceiling, the conservative no-taper driven estimate reaches <code>287.60 N</code> (exceeding <code>280 N</code> and governing bumper sizing at <code>A_eff &ge; 1.20 cm&sup2;</code> until physical impact tests at gate <code>G9</code> decide); rate-tapered simulation estimates are <code>244.33 N</code> coast / <code>258.63 N</code> driven.</p>
-          </div>
-          <div class="z-role-card">
-            <div class="z-role-tag">Preliminary Parts List</div>
-            <h3>$750&ndash;$1,255+ arm &middot; $1,575&ndash;$2,245+ station</h3>
-            <p>Reconciled directly to <code>DESIGN.md</code> &sect;8 and standalone <code>BOM.md</code>; open-quote and gate-pending rows are explicitly flagged rather than estimated away.</p>
-          </div>
-          <div class="z-role-card">
-            <div class="z-role-tag">Physical Bench Tests</div>
-            <h3>Physical bench tests before cutting metal</h3>
-            <p>Simulation screening (<code>G1</code>, with open hardware caveats) and the revolute jaw choice (<code>G5</code>) are settled; motor bench testing (<code>G3</code>), carrier PCB (<code>G8</code>), tactile rig (<code>G11</code>), and power-bus scope tests (<code>G15</code>) stay open across gates <code>G2&ndash;G15</code> before metal is cut.</p>
-          </div>
+      <p class="z-section-lead">TX-101 is our open design for a robot arm. The video below is the Rev 3.3f deep-dive from Dec 25, 2026. It is simulation work. TX-101 is not physically built yet, and the physical bench tests (gates G2–G15) are still open.</p>
+      <div class="z-yt-card">
+        <div class="z-yt-frame" id="z-yt-frame">
+          <button class="z-yt-play" id="z-yt-play" type="button" aria-label="Play zk0.bot | Autonomous Personal Robots — TX-101 Rev 3.3f Deep-Dive &amp; 55/55 Drop-In">
+            <img id="z-yt-poster" src="https://i.ytimg.com/vi/Wjdth5Ee42A/maxresdefault.jpg" alt="Play zk0.bot | Autonomous Personal Robots — TX-101 Rev 3.3f Deep-Dive &amp; 55/55 Drop-In" width="1280" height="720">
+            <span class="z-yt-play-icon" aria-hidden="true">Play</span>
+            <span class="z-yt-duration">10:49</span>
+          </button>
         </div>
-      </div>
-
-      <div class="z-deep-links">
-        <a class="z-chip-link" href="https://github.com/zk0bot/tx-101/releases/tag/rc2-physics-true-2026-12-20" target="_blank" rel="noopener noreferrer">TX-101 Repository (RC2) &#8599;</a>
-        <a class="z-chip-link" href="https://github.com/zk0bot/tx-101/blob/main/BOM.md" target="_blank" rel="noopener noreferrer">Draft BOM (BOM.md) &#8599;</a>
-        <a class="z-chip-link" href="https://huggingface.co/datasets/zk0bot/tx-101-media" target="_blank" rel="noopener noreferrer">Renders &amp; Videos on Hugging Face &#8599;</a>
-        <a class="z-chip-link" href="https://github.com/zk0bot/tx-101/blob/rc2-physics-true-2026-12-20/DESIGN.md" target="_blank" rel="noopener noreferrer">Full Specification (DESIGN.md) &#8599;</a>
+        <p class="z-hero-caption">The 55/55 in the title is a drop-in sweep in MuJoCo simulation. It is not a physical test.</p>
+        <p class="z-yt-fallback-link"><a href="https://youtu.be/Wjdth5Ee42A" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>
+        <p><a class="z-btn z-btn-ghost" href="https://github.com/zk0bot/tx-101" target="_blank" rel="noopener noreferrer">Browse TX-101 on GitHub</a></p>
       </div>
     </div>
   </section>
@@ -465,11 +417,12 @@
     <div class="z-wrap">
       <p class="z-kicker">Public Results</p>
       <h2 class="z-h2">The software works. Now we train the model together.</h2>
-      <p class="z-section-lead">The contributor software is tested, our early models and datasets are live to download, and every benchmark is logged publicly on GitHub.</p>
+      <p class="z-section-lead">Each result below says where it was tested.</p>
       <div class="z-stats-grid">
         <div class="z-stat-card">
           <div>
             <div class="z-stat-num"><span class="z-accent">15</span></div>
+            <span class="z-tx-badge">Internal software test</span>
             <div class="z-stat-label">Signed receipts from one full software test</div>
             <p class="z-stat-desc">Our contributor software completed one end-to-end test run: install, arm calibration, local training, and update sharing. It logged 15 signed step receipts showing the full flow works before outside volunteers plug in their arms.</p>
           </div>
@@ -477,6 +430,7 @@
         <div class="z-stat-card">
           <div>
             <div class="z-stat-num"><span class="z-cyan">18</span> &middot; 27</div>
+            <span class="z-tx-badge">Published files, not a benchmark</span>
             <div class="z-stat-label">Public models and datasets on Hugging Face</div>
             <p class="z-stat-desc">As of Dec 14, 2026, 18 experimental robot models, 27 task-recording datasets, and 3 packs of 3D simulation objects are live under <a href="https://huggingface.co/zk0bot">zk0bot</a> on Hugging Face, ready to inspect and build on.</p>
           </div>
@@ -484,14 +438,23 @@
         <div class="z-stat-card">
           <div>
             <div class="z-stat-num">0 <span class="z-accent">/ 20</span></div>
+            <span class="z-tx-badge">Sim-only</span>
             <div class="z-stat-label">Baseline score to beat in simulation</div>
             <p class="z-stat-desc">Our first shared model solved 0 of 20 tabletop robot-arm tasks in a 3D physics simulator. One lab desk is not enough variety. Bring a desktop arm or check test videos to help get the first tasks passing.</p>
+          </div>
+        </div>
+        <div class="z-stat-card">
+          <div>
+            <div class="z-stat-num"><span class="z-accent">0</span></div>
+            <span class="z-tx-badge">External real-validated</span>
+            <div class="z-stat-label">External nodes</div>
+            <p class="z-stat-desc">No outside lab runs a zk0 node yet.</p>
           </div>
         </div>
       </div>
       <div class="z-deep-links">
         <a class="z-chip-link" href="/evidence/">Public results &amp; downloads &rarr;</a>
-        <a class="z-chip-link" href="/field-notes/">Articles &amp; field notes &rarr;</a>
+        <a class="z-chip-link" href="/insights/">Insights &rarr;</a>
         <a class="z-chip-link" href="/crew/">Who builds and checks this &rarr;</a>
         <a class="z-chip-link" href="https://github.com/zk0bot/zk0/blob/main/RESULTS.md">Full results log on GitHub &rarr;</a>
       </div>
@@ -570,23 +533,35 @@
     </div>
   </section>
   <section class="z-section z-section-alt" id="subscribe">
-    <div class="z-wrap z-subscribe-wrap">
-      <p class="z-kicker">Follow the project</p>
-      <h2 class="z-h2">Subscribe to updates</h2>
-      <p class="z-section-lead">Not ready to run a node yet? Get a note when we publish a new field note or benchmark. No GitHub issue, and we never post your email.</p>
-      <form class="z-newsletter-form" id="z-newsletter-form" action="/api/newsletter/" method="post">
-        <div class="z-field">
-          <label for="z-newsletter-email">Email</label>
-          <input type="email" id="z-newsletter-email" name="email" autocomplete="email" required placeholder="you@example.com">
-        </div>
-        <div class="z-hp" aria-hidden="true">
-          <label for="z-newsletter-website">Website</label>
-          <input type="text" id="z-newsletter-website" name="website" tabindex="-1" autocomplete="off">
-        </div>
-        <button class="z-btn z-btn-primary" id="z-newsletter-submit" type="submit">Subscribe</button>
-      </form>
-      <p class="z-newsletter-status" id="z-newsletter-status" role="status" aria-live="polite"></p>
-      <p class="z-note">Free updates when we publish a new field note or benchmark. Double opt-in; unsubscribe anytime.</p>
+    <div class="z-wrap z-subscribe-layout">
+      <div class="z-subscribe-wrap">
+        <p class="z-kicker">Follow the project</p>
+        <h2 class="z-h2">Subscribe to updates</h2>
+        <p class="z-section-lead">Not ready to run a node yet? Get a note when we publish a new field note or benchmark. No GitHub issue, and we never post your email.</p>
+        <form class="z-newsletter-form" id="z-newsletter-form" action="/api/newsletter/" method="post">
+          <div class="z-field">
+            <label for="z-newsletter-email">Email</label>
+            <input type="email" id="z-newsletter-email" name="email" autocomplete="email" required placeholder="you@example.com">
+          </div>
+          <div class="z-hp" aria-hidden="true">
+            <label for="z-newsletter-website">Website</label>
+            <input type="text" id="z-newsletter-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <button class="z-btn z-btn-primary" id="z-newsletter-submit" type="submit">Subscribe</button>
+        </form>
+        <p class="z-newsletter-status" id="z-newsletter-status" role="status" aria-live="polite"></p>
+        <p class="z-note">Free updates when we publish a new field note or benchmark. Double opt-in; unsubscribe anytime.</p>
+        <p class="z-follow-x"><a href="https://x.com/ivelini" target="_blank" rel="noopener noreferrer">Or follow @ivelini on X</a></p>
+      </div>
+      <aside class="z-cta-card" aria-labelledby="z-node-hw-title">
+        <h2 class="z-h2" id="z-node-hw-title">Operate a node or build hardware</h2>
+        <p>Have an SO-101? The node operators guide explains how running a node will work. Enrollment is not open yet. Want to build TX-101? The design files are on GitHub.</p>
+        <ul class="z-cta-links">
+          <li><a href="/docs/node-operators/">Node operators guide</a></li>
+          <li><a href="https://discord.gg/dhMnEne7RP" target="_blank" rel="noopener noreferrer">Join Discord</a></li>
+          <li><a href="https://github.com/zk0bot/tx-101" target="_blank" rel="noopener noreferrer">TX-101 on GitHub</a></li>
+        </ul>
+      </aside>
     </div>
   </section>
 </main>
@@ -601,8 +576,9 @@
       <ul class="z-footer-links">
         <li><a href="#hardware">TX-101 Hardware</a></li>
         <li><a href="/evidence/">Public Results</a></li>
-        <li><a href="/field-notes/">Articles</a></li>
+        <li><a href="/insights/">Insights</a></li>
         <li><a href="#subscribe">Newsletter</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
         <li><a href="/crew/">Crew</a></li>
         <li><a href="/docs/INSTALLATION.html">Installation</a></li>
         <li><a href="/docs/ARCHITECTURE.html">Architecture</a></li>
@@ -612,8 +588,8 @@
       </ul>
     </div>
     <div class="z-footer-bottom">
-      <p>&copy; 2026 CocoonHive LLC (zk0). Built with Flower, LeRobot, and SmolVLA.</p>
-      <p><a href="https://discord.gg/dhMnEne7RP">Discord</a> &middot; <a href="/LICENSE">License</a> &middot; <a href="/CONTRIBUTING.html">Contribute</a></p>
+      <p>&copy; 2026 CocoonHive LLC dba zk0. Built with Flower, LeRobot, and SmolVLA.</p>
+      <p><a href="https://discord.gg/dhMnEne7RP">Discord</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/LICENSE">License</a> &middot; <a href="/CONTRIBUTING.html">Contribute</a></p>
     </div>
   </div>
 </footer>

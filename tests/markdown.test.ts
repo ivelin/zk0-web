@@ -23,9 +23,9 @@ describe("markdown", () => {
     expect(page.html).toContain("SO-101");
   });
 
-  it("keeps legacy inner-page footer copy", () => {
+  it("unifies entity attribution in the inner-page footer", () => {
     expect(INNER_FOOTER_COPY).toBe(
-      "© 2026 CocoonHive LLC dba zk0. Powered by Flower, LeRobot, and SmolVLA.",
+      "© 2026 CocoonHive LLC dba zk0. Built with Flower, LeRobot, and SmolVLA.",
     );
   });
 

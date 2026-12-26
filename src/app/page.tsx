@@ -2,7 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { HomeScripts } from "@/components/HomeScripts";
-import { absoluteUrl } from "@/lib/site";
+import { PAGE_OG_IMAGE, socialImages } from "@/lib/og";
+
+const homeSocial = socialImages(PAGE_OG_IMAGE["/"]);
 
 export const metadata: Metadata = {
   title: "zk0 — Many arms. One brain.",
@@ -11,22 +13,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://zk0.bot/" },
   openGraph: {
     url: "https://zk0.bot/",
-    images: [
-      {
-        url: absoluteUrl(
-          "/assets/images/network-six-horizons-one-evening-star.webp",
-        ),
-        width: 1344,
-        height: 756,
-      },
-    ],
+    images: homeSocial.openGraph.images,
   },
-  twitter: {
-    card: "summary_large_image",
-    images: [
-      absoluteUrl("/assets/images/network-six-horizons-one-evening-star.webp"),
-    ],
-  },
+  twitter: homeSocial.twitter,
 };
 
 const HOME_JSON_LD = {

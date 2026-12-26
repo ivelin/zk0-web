@@ -2,7 +2,7 @@
 layout: custom
 title: "Engineering Notes & Roadmap — zk0"
 description: "Engineering write-ups of what we tried, what broke, and what we changed, including our 329-episode quality audit and public roadmap."
-og_image: /assets/images/network-six-horizons-one-evening-star.webp
+og_image: /assets/og/insights-og.png
 permalink: /field-notes/
 ---
 

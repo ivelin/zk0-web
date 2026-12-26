@@ -2,14 +2,12 @@ export const SITE_URL = (
   process.env.SITE_URL || "https://zk0.bot"
 ).replace(/\/$/, "");
 
-export const DEFAULT_OG =
-  "/assets/images/network-six-horizons-one-evening-star.webp";
+export const DEFAULT_OG = "/assets/og/home-og.png";
 
 export const FOOTER_COPY =
-  "© 2026 CocoonHive LLC (zk0). Built with Flower, LeRobot, and SmolVLA.";
+  "© 2026 CocoonHive LLC dba zk0. Built with Flower, LeRobot, and SmolVLA.";
 
-export const INNER_FOOTER_COPY =
-  "© 2026 CocoonHive LLC dba zk0. Powered by Flower, LeRobot, and SmolVLA.";
+export const INNER_FOOTER_COPY = FOOTER_COPY;
 
 export const SITEMAP_PATHS = [
   "/",
@@ -18,6 +16,8 @@ export const SITEMAP_PATHS = [
   "/crew/",
   "/evidence/",
   "/field-notes/",
+  "/insights/",
+  "/privacy/",
   "/throw-the-leader-arm-away/",
   "/frontier-models-became-robot-teachers/",
   "/open-source-robotics-simulators-physics-engines-object-libraries/",

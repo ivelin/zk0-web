@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import {
+  FEATURED_VIDEO,
+  featuredVideoEmbedUrl,
+  featuredVideoPosterUrl,
+} from "@/config/featured-video";
 
 export function HomeScripts() {
   useEffect(() => {
@@ -146,10 +151,30 @@ export function HomeScripts() {
     };
     newsForm?.addEventListener("submit", onNews);
 
-    const script = document.createElement("script");
-    script.src = "/assets/js/tx101-viewer-loader.js";
-    script.defer = true;
-    document.body.appendChild(script);
+    const poster = document.getElementById(
+      "z-yt-poster",
+    ) as HTMLImageElement | null;
+    const onPosterError = () => {
+      if (!poster) return;
+      poster.onerror = null;
+      poster.src = featuredVideoPosterUrl("hqdefault");
+    };
+    if (poster) poster.addEventListener("error", onPosterError);
+
+    const playBtn = document.getElementById("z-yt-play");
+    const onPlay = () => {
+      const frame = document.getElementById("z-yt-frame");
+      if (!frame) return;
+      const iframe = document.createElement("iframe");
+      iframe.src = featuredVideoEmbedUrl();
+      iframe.title = FEATURED_VIDEO.title;
+      iframe.allow =
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen = true;
+      iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      frame.replaceChildren(iframe);
+    };
+    playBtn?.addEventListener("click", onPlay);
 
     return () => {
       document.body.classList.remove("zk0-home");
@@ -158,7 +183,8 @@ export function HomeScripts() {
       btn?.removeEventListener("click", onReg);
       form?.removeEventListener("submit", onSubmit);
       newsForm?.removeEventListener("submit", onNews);
-      script.remove();
+      poster?.removeEventListener("error", onPosterError);
+      playBtn?.removeEventListener("click", onPlay);
     };
   }, []);
   return null;

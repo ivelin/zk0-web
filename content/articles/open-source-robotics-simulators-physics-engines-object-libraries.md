@@ -2,7 +2,7 @@
 title: "47× Too Much Force. Five Passes Flipped. One Dangling Mug."
 description: "zk0 benchmarked six open-source robotics simulators for SO-101 simulation — physics engines, object formats, and object libraries — and built the grasp-quality gate that flipped five of its own passing grades to FAIL."
 permalink: /open-source-robotics-simulators-physics-engines-object-libraries/
-og_image: /docs/images/s6b-maxtilt-collision.png
+og_image: /assets/og/simulators-og.png
 ---
 
 # 47× Too Much Force. Five Passes Flipped. One Dangling Mug.

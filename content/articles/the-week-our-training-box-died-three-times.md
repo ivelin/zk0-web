@@ -2,6 +2,7 @@
 title: "The Week Our Training Box Died Three Times"
 description: "Three times in four days, our training machine froze dead. This is the full record of what killed it, how we found out, and what fixed it."
 permalink: /the-week-our-training-box-died-three-times/
+og_image: /assets/og/training-box-og.png
 ---
 
 # The Week Our Training Box Died Three Times
