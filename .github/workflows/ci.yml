@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main, feat/**]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  dbmate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: zk0
+          POSTGRES_PASSWORD: zk0
+          POSTGRES_DB: zk0_web
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dbmate
+        run: |
+          curl -fsSL -o /usr/local/bin/dbmate https://github.com/amacneil/dbmate/releases/download/v2.23.0/dbmate-linux-amd64
+          chmod +x /usr/local/bin/dbmate
+      - name: Migrate up, down, up
+        env:
+          DATABASE_URL: postgres://zk0:zk0@localhost:5432/zk0_web?sslmode=disable
+        run: |
+          dbmate --migrations-dir db/migrations up
+          dbmate --migrations-dir db/migrations down
+          dbmate --migrations-dir db/migrations up
+
+  build-and-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Start server and check route parity
+        env:
+          EMAIL_MODE: mock
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:3000/ >/dev/null && break
+            sleep 1
+          done
+          npx tsx tests/route-parity.ts
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: zk0
+          POSTGRES_PASSWORD: zk0
+          POSTGRES_DB: zk0_web
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Install dbmate and migrate
+        env:
+          DATABASE_URL: postgres://zk0:zk0@localhost:5432/zk0_web?sslmode=disable
+        run: |
+          curl -fsSL -o /usr/local/bin/dbmate https://github.com/amacneil/dbmate/releases/download/v2.23.0/dbmate-linux-amd64
+          chmod +x /usr/local/bin/dbmate
+          dbmate --migrations-dir db/migrations up
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx playwright test
+        env:
+          EMAIL_MODE: mock
+          DATABASE_URL: postgres://zk0:zk0@localhost:5432/zk0_web?sslmode=disable
+          CI: true
