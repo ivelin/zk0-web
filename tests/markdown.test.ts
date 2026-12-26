@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   loadMarkdown,
   mermaidFencesToDivs,
+  renderMarkdownContent,
   rewriteDocLinks,
 } from "@/lib/markdown";
 import { INNER_FOOTER_COPY } from "@/lib/site";
@@ -34,5 +35,26 @@ describe("markdown", () => {
     expect(html).toContain("graph TD");
     const page = loadMarkdown("docs/architecture.md");
     expect(page.html).toContain('class="mermaid"');
+  });
+
+  it("keeps mermaid style lines raw with no nested pre/code", () => {
+    const md = [
+      "Intro",
+      "",
+      "```mermaid",
+      "graph TD",
+      "    A-->B",
+      "",
+      "    style A fill:#BBDEFB,stroke:#1976D2,stroke-width:2px,color:#000",
+      "```",
+      "",
+    ].join("\n");
+    const html = renderMarkdownContent(md);
+    const mermaid = html.match(/<div class="mermaid">([\s\S]*?)<\/div>/)?.[1] ?? "";
+    expect(html).toContain('<div class="mermaid">');
+    expect(mermaid).not.toMatch(/<pre|<code/);
+    expect(mermaid).toContain(
+      "style A fill:#BBDEFB,stroke:#1976D2,stroke-width:2px,color:#000",
+    );
   });
 });

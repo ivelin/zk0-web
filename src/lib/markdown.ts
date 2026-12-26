@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { marked } from "marked";
+import { marked, Renderer } from "marked";
 
 export type MdPage = {
   title: string;
@@ -58,18 +58,62 @@ export function rewriteDocLinks(md: string): string {
   return out;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 export function mermaidFencesToDivs(md: string): string {
-  return md.replace(/```mermaid\n([\s\S]*?)```/g, "<div class=\"mermaid\">\n$1</div>");
+  return md.replace(
+    /```mermaid\n([\s\S]*?)```/g,
+    (_match, src: string) => `<div class="mermaid">\n${escapeHtml(src)}</div>`,
+  );
+}
+
+const mermaidRenderer = new Renderer();
+const defaultCode = mermaidRenderer.code.bind(mermaidRenderer);
+mermaidRenderer.code = (token) => {
+  if ((token.lang || "").trim() === "mermaid") {
+    return `<div class="mermaid">\n${escapeHtml(token.text)}\n</div>\n`;
+  }
+  return defaultCode(token);
+};
+
+/** Parse markdown without letting marked treat mermaid `style` lines as indented code. */
+export function renderMarkdownContent(md: string): string {
+  const slots: { kind: "html" | "fence"; src: string }[] = [];
+  const placeholder = (kind: "html" | "fence", src: string) => {
+    const id = slots.length;
+    slots.push({ kind, src });
+    return `\n\nZK0MERMAIDPLACEHOLDER${id}\n\n`;
+  };
+  let masked = rewriteDocLinks(md).replace(
+    /<div class="mermaid">([\s\S]*?)<\/div>/g,
+    (_match, src: string) => placeholder("html", src),
+  );
+  masked = masked.replace(/```mermaid\n([\s\S]*?)```/g, (_match, src: string) =>
+    placeholder("fence", src),
+  );
+  let html = marked.parse(masked, {
+    async: false,
+    renderer: mermaidRenderer,
+  }) as string;
+  html = html.replace(/ZK0MERMAIDPLACEHOLDER(\d+)/g, (_match, id: string) => {
+    const slot = slots[Number(id)]!;
+    const inner =
+      slot.kind === "fence" ? escapeHtml(slot.src) : slot.src;
+    return `<div class="mermaid">\n${inner}\n</div>`;
+  });
+  return html;
 }
 
 export function loadMarkdown(relPath: string): MdPage {
   const file = path.join(process.cwd(), "content", relPath);
   const raw = fs.readFileSync(file, "utf8");
   const { data, body } = parseFrontmatter(raw);
-  const html = marked.parse(
-    mermaidFencesToDivs(rewriteDocLinks(body)),
-    { async: false },
-  ) as string;
+  const html = renderMarkdownContent(body);
   return {
     title: data.title || "zk0",
     description: data.description || "",
