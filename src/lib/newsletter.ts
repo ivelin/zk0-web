@@ -15,10 +15,18 @@ function windowStart(now = Date.now()): Date {
   return new Date(ms);
 }
 
+export async function purgeStaleRateLimits(): Promise<number> {
+  const result = await query(
+    `delete from newsletter_rate_limits where window_start < now() - interval '24 hours'`,
+  );
+  return result.rowCount ?? 0;
+}
+
 export async function checkRateLimit(
   ip: string,
   now = Date.now(),
 ): Promise<boolean> {
+  await purgeStaleRateLimits();
   const ipHash = hashIp(ip || "unknown");
   const start = windowStart(now);
   const updated = await query<{ request_count: number }>(

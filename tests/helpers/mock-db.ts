@@ -33,6 +33,22 @@ function handleQuery(text: string, params: unknown[] = []) {
   mem.queries.push({ text, params });
   const sql = text.replace(/\s+/g, " ").trim().toLowerCase();
 
+  if (sql.startsWith("delete from newsletter_rate_limits")) {
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    const kept: Rate[] = [];
+    let deleted = 0;
+    for (const row of mem.rates) {
+      if (new Date(row.window_start).getTime() < cutoff) {
+        deleted += 1;
+      } else {
+        kept.push(row);
+      }
+    }
+    mem.rates.length = 0;
+    mem.rates.push(...kept);
+    return { ...rowCount(deleted), command: "DELETE" };
+  }
+
   if (sql.startsWith("insert into newsletter_rate_limits")) {
     const ip = String(params[0]);
     const start = String(params[1]);

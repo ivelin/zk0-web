@@ -40,13 +40,16 @@ describe("public copy", () => {
     const htmlMatch = src.match(/const HTML = `([\s\S]*?)`;/);
     const html = htmlMatch?.[1] ?? "";
     expect(src).toContain('"How zk0.bot collects and uses information."');
-    expect(html).not.toMatch(/Ivelin|CocoonHive|the zk0 project/i);
+    expect(html).not.toMatch(/Ivelin|CocoonHive|the zk0 project|zk0 Robotics/i);
     expect(html).toContain("Vercel");
     expect(html).toContain("Neon");
     expect(html).toContain("Resend");
     expect(html).toContain("Google Analytics");
     expect(html).toContain("operators@zk0.bot");
     expect(html).toContain("Effective");
+    expect(html).toContain("Signup protection");
+    expect(html).toContain("Embedded video");
+    expect(html).toContain("YouTube (Google)");
   });
 });
 

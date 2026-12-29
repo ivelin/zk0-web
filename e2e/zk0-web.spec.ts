@@ -162,6 +162,9 @@ test("pre-launch polish: hardware youtube, status, insights, privacy, og", async
   await expect(page.locator("body")).toContainText("Google Analytics");
   await expect(page.locator("body")).toContainText("double opt-in");
   await expect(page.locator("body")).toContainText("Google Analytics (GA4)");
+  await expect(page.locator("body")).toContainText("Signup protection");
+  await expect(page.locator("body")).toContainText("Embedded video");
+  await expect(page.locator("body")).toContainText("YouTube (Google)");
   await expect(page.locator("body")).toContainText(
     "Your camera video stays on your computer",
   );
