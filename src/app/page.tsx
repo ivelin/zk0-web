@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { HomeScripts } from "@/components/HomeScripts";
 import { PAGE_OG_IMAGE, socialImages } from "@/lib/og";
+import { FOOTER_COPY, legalNameFor } from "@/lib/site";
 
 const homeSocial = socialImages(PAGE_OG_IMAGE["/"]);
 
@@ -25,7 +26,7 @@ const HOME_JSON_LD = {
       "@type": "Organization",
       "@id": "https://zk0.bot/#organization",
       name: "zk0",
-      legalName: "CocoonHive LLC dba zk0",
+      ...(legalNameFor() ? { legalName: legalNameFor() } : {}),
       url: "https://zk0.bot/",
       logo: "https://zk0.bot/assets/images/icon-512.png",
       description:
@@ -71,10 +72,12 @@ const HOME_JSON_LD = {
 };
 
 export default function HomePage() {
-  const html = fs.readFileSync(
-    path.join(process.cwd(), "content", "home.html"),
-    "utf8",
-  );
+  const html = fs
+    .readFileSync(path.join(process.cwd(), "content", "home.html"), "utf8")
+    .replace(
+      /(<div class="z-footer-bottom">\s*<p>)[\s\S]*?(<\/p>)/,
+      `$1${FOOTER_COPY.replace(/^© /, "&copy; ")}$2`,
+    );
   return (
     <>
       <link rel="stylesheet" href="/assets/css/home.css" />

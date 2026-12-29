@@ -5,7 +5,7 @@ import {
   renderMarkdownContent,
   rewriteDocLinks,
 } from "@/lib/markdown";
-import { INNER_FOOTER_COPY } from "@/lib/site";
+import { footerText, INNER_FOOTER_COPY, PUBLIC_ENTITY } from "@/lib/site";
 
 describe("markdown", () => {
   it("rewrites legacy doc hrefs", () => {
@@ -24,9 +24,7 @@ describe("markdown", () => {
   });
 
   it("unifies entity attribution in the inner-page footer", () => {
-    expect(INNER_FOOTER_COPY).toBe(
-      "© 2026 CocoonHive LLC dba zk0. Built with Flower, LeRobot, and SmolVLA.",
-    );
+    expect(INNER_FOOTER_COPY).toBe(footerText(PUBLIC_ENTITY));
   });
 
   it("turns mermaid fences into .mermaid divs", () => {

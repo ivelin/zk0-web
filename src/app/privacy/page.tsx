@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { MarkdownPage } from "@/components/MarkdownPage";
 import { PAGE_OG_IMAGE, socialImages } from "@/lib/og";
-import { SITE_URL } from "@/lib/site";
+import {
+  privacyDescription,
+  privacyOperatorHtml,
+  SITE_URL,
+} from "@/lib/site";
 
-const DESCRIPTION =
-  "How CocoonHive LLC dba zk0 collects and uses information on zk0.bot.";
+const DESCRIPTION = privacyDescription();
 
 export function generateMetadata(): Metadata {
   const og = PAGE_OG_IMAGE["/privacy/"];
@@ -22,7 +25,7 @@ export function generateMetadata(): Metadata {
 
 const HTML = `<p><a href="/">&larr; Back to zk0.bot</a></p>
 <h1>Privacy</h1>
-<p>This site is operated by <strong>CocoonHive LLC dba zk0</strong>.</p>
+<p>${privacyOperatorHtml()}</p>
 <h2>Newsletter</h2>
 <p>If you subscribe, we collect your email address through double opt-in. We process that address with Resend solely to send zk0 updates. Every email includes a one-click unsubscribe link.</p>
 <h2>Website analytics</h2>

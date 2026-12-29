@@ -1,4 +1,4 @@
-import { SITE_URL } from "./site";
+import { emailFooter, SITE_URL } from "./site";
 
 export type EmailPayload = {
   to: string;
@@ -54,8 +54,7 @@ export async function sendEmail(payload: EmailPayload): Promise<void> {
   }
 }
 
-const CAN_SPAM_POSTAL =
-  "CocoonHive LLC dba zk0 · 2235 E 6th St, Suite 101, Austin, TX 78702";
+const CAN_SPAM_POSTAL = emailFooter();
 
 export function confirmationEmail(
   email: string,
