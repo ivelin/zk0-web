@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { FOOTER_COPY, legalNameFor, PUBLIC_ENTITY } from "../src/lib/site";
+import { FOOTER_COPY } from "../src/lib/site";
 
 test("homepage featured article, theme, newsletter, and get-zk0bot.sh", async ({
   page,
@@ -51,12 +51,8 @@ test("homepage featured article, theme, newsletter, and get-zk0bot.sh", async ({
     .first()
     .textContent();
   expect(jsonLd).toContain('"@type":"Organization"');
-  const legalName = legalNameFor();
-  if (legalName) {
-    expect(jsonLd).toContain(`"legalName":"${legalName}"`);
-  } else {
-    expect(jsonLd).not.toContain("legalName");
-  }
+  expect(jsonLd).toContain('"name":"zk0"');
+  expect(jsonLd).not.toContain("legalName");
   expect(jsonLd).toContain('"@type":"WebSite"');
   expect(jsonLd).toContain('"@type":"SoftwareSourceCode"');
   expect(pageErrors, pageErrors.map((e) => e.message).join("\n")).toHaveLength(0);
@@ -158,13 +154,9 @@ test("pre-launch polish: hardware youtube, status, insights, privacy, og", async
 
   await page.goto("/privacy/");
   await expect(page.getByRole("heading", { name: "Privacy" })).toBeVisible();
-  if (PUBLIC_ENTITY) {
-    await expect(page.locator("body")).toContainText(PUBLIC_ENTITY);
-  } else {
-    await expect(page.locator("body")).toContainText(
-      "This site is operated by the zk0 project.",
-    );
-  }
+  await expect(page.locator("body")).toContainText(
+    "This site and its services are operated by zk0 Robotics, Inc., which is the data controller for information collected here.",
+  );
   await expect(page.locator("body")).toContainText("double opt-in");
   await expect(page.locator("body")).toContainText("Google Analytics (GA4)");
   await expect(page.locator("body")).toContainText(

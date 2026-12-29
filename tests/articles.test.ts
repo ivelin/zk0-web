@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLES } from "@/lib/articles";
-import { FOOTER_COPY, footerText, PUBLIC_ENTITY, SITEMAP_PATHS } from "@/lib/site";
+import { FOOTER_COPY, SITEMAP_PATHS } from "@/lib/site";
 
 describe("insights articles", () => {
   it("lists the four published write-ups", () => {
@@ -17,7 +17,7 @@ describe("insights articles", () => {
     expect(SITEMAP_PATHS).toContain("/privacy/");
   });
 
-  it("uses the unified public-entity footer", () => {
-    expect(FOOTER_COPY).toBe(footerText(PUBLIC_ENTITY));
+  it("uses the unified stack footer with no company name or copyright line", () => {
+    expect(FOOTER_COPY).toBe("Built with Flower, LeRobot, and SmolVLA.");
   });
 });

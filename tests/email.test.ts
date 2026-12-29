@@ -4,8 +4,10 @@ import {
   confirmationEmail,
   isMockEmail,
   sendEmail,
+  assertProductionPostalAddress,
+  EMAIL_POSTAL_ADDRESS,
+  EMAIL_SENDER_ENTITY,
 } from "@/lib/email";
-import { emailFooter, EMAIL_POSTAL_ADDRESS } from "@/lib/site";
 import { isValidEmail, sha256 } from "@/lib/crypto";
 
 afterEach(() => {
@@ -86,7 +88,7 @@ describe("email", () => {
       "https://zk0.bot/newsletter/unsubscribe/?token=unsub-token";
     const listUnsubscribeUrl =
       "https://zk0.bot/api/newsletter/unsubscribe/?token=unsub-token";
-    const postal = emailFooter();
+    const postal = `${EMAIL_SENDER_ENTITY} · ${EMAIL_POSTAL_ADDRESS}`;
     expect(mail.html).toContain(confirmUrl);
     expect(mail.text).toContain(confirmUrl);
     expect(mail.html).toContain("/newsletter/unsubscribe/?token=");
@@ -104,10 +106,23 @@ describe("email", () => {
     expect(mail.headers!["List-Unsubscribe-Post"]).toBe(
       "List-Unsubscribe=One-Click",
     );
-    expect(postal).toContain(EMAIL_POSTAL_ADDRESS);
-    expect(EMAIL_POSTAL_ADDRESS).toBe(
-      "2235 E 6th St, Suite 101, Austin, TX 78702",
+    expect(postal).toBe(
+      "zk0 Robotics, Inc. · [POSTAL ADDRESS — pending Ivelin]",
     );
+    expect(EMAIL_SENDER_ENTITY).toBe("zk0 Robotics, Inc.");
+  });
+
+  it("EMAIL_POSTAL_ADDRESS still contains pending fails when VERCEL_ENV is production", () => {
+    expect(EMAIL_POSTAL_ADDRESS).toMatch(/pending/i);
+    expect(() =>
+      assertProductionPostalAddress(EMAIL_POSTAL_ADDRESS, "production"),
+    ).toThrow(/pending/);
+    expect(() =>
+      assertProductionPostalAddress(EMAIL_POSTAL_ADDRESS, "preview"),
+    ).not.toThrow();
+    expect(() =>
+      assertProductionPostalAddress(EMAIL_POSTAL_ADDRESS, undefined),
+    ).not.toThrow();
   });
 });
 
