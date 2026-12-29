@@ -1,13 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMockDb, mem } from "./helpers/mock-db";
 import {
   checkRateLimit,
   purgeStaleRateLimits,
+  subscribe,
 } from "@/lib/newsletter";
 import { GET as purgeCronGet } from "@/app/api/cron/purge-rate-limits/route";
+import { clearMockEmails } from "@/lib/email";
 
 beforeEach(() => {
   installMockDb();
+  clearMockEmails();
+  process.env.EMAIL_MODE = "mock";
 });
 
 afterEach(() => {
@@ -52,6 +56,19 @@ describe("checkRateLimit", () => {
     expect(purgeIdx).toBeGreaterThanOrEqual(0);
     expect(insertIdx).toBeGreaterThan(purgeIdx);
   });
+
+  it("lets subscribe succeed when purge throws", async () => {
+    mem.purgeThrows = true;
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await subscribe("ok@zk0.bot", "", "203.0.113.9");
+    expect(res).toEqual({ success: true, pending: true });
+    expect(mem.subs).toHaveLength(1);
+    expect(mem.subs[0]!.email).toBe("ok@zk0.bot");
+    expect(log).toHaveBeenCalled();
+    const logged = log.mock.calls.flat().map(String).join(" ");
+    expect(logged).not.toMatch(/203\.0\.113\.9/);
+    log.mockRestore();
+  });
 });
 
 describe("GET /api/cron/purge-rate-limits/", () => {
@@ -87,12 +104,21 @@ describe("GET /api/cron/purge-rate-limits/", () => {
     expect(await res.json()).toEqual({ deleted: 1 });
   });
 
-  it("allows the call when CRON_SECRET is unset", async () => {
+  it("returns 401 when CRON_SECRET is unset", async () => {
     delete process.env.CRON_SECRET;
     const res = await purgeCronGet(
       new Request("https://zk0.bot/api/cron/purge-rate-limits/"),
     );
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ deleted: 0 });
+    expect(res.status).toBe(401);
+  });
+
+  it("returns 401 when CRON_SECRET is empty", async () => {
+    process.env.CRON_SECRET = "";
+    const res = await purgeCronGet(
+      new Request("https://zk0.bot/api/cron/purge-rate-limits/", {
+        headers: { Authorization: "Bearer " },
+      }),
+    );
+    expect(res.status).toBe(401);
   });
 });

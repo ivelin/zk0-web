@@ -26,7 +26,11 @@ export async function checkRateLimit(
   ip: string,
   now = Date.now(),
 ): Promise<boolean> {
-  await purgeStaleRateLimits();
+  try {
+    await purgeStaleRateLimits();
+  } catch {
+    console.error("Failed to purge stale newsletter rate limits");
+  }
   const ipHash = hashIp(ip || "unknown");
   const start = windowStart(now);
   const updated = await query<{ request_count: number }>(
