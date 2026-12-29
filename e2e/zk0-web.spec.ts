@@ -155,7 +155,7 @@ test("pre-launch polish: hardware youtube, status, insights, privacy, og", async
   await page.goto("/privacy/");
   await expect(page.getByRole("heading", { name: "Privacy" })).toBeVisible();
   await expect(page.locator("body")).toContainText(
-    "This site and its services are operated by zk0 Robotics, Inc., which is the data controller for information collected here.",
+    "This site is operated by zk0 Robotics, Inc.",
   );
   await expect(page.locator("body")).toContainText("double opt-in");
   await expect(page.locator("body")).toContainText("Google Analytics (GA4)");

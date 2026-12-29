@@ -22,7 +22,7 @@ export function generateMetadata(): Metadata {
 
 const HTML = `<p><a href="/">&larr; Back to zk0.bot</a></p>
 <h1>Privacy</h1>
-<p>This site and its services are operated by <strong>zk0 Robotics, Inc.</strong>, which is the data controller for information collected here.</p>
+<p>This site is operated by <strong>zk0 Robotics, Inc.</strong></p>
 <h2>Newsletter</h2>
 <p>If you subscribe, we collect your email address through double opt-in. We process that address with Resend solely to send zk0 updates. Every email includes a one-click unsubscribe link.</p>
 <h2>Website analytics</h2>

@@ -4,7 +4,6 @@ import {
   confirmationEmail,
   isMockEmail,
   sendEmail,
-  assertProductionPostalAddress,
   EMAIL_POSTAL_ADDRESS,
   EMAIL_SENDER_ENTITY,
 } from "@/lib/email";
@@ -107,22 +106,12 @@ describe("email", () => {
       "List-Unsubscribe=One-Click",
     );
     expect(postal).toBe(
-      "zk0 Robotics, Inc. · [POSTAL ADDRESS — pending Ivelin]",
+      "zk0 Robotics, Inc. · 2235 E 6th St, Suite 101, Austin, TX 78702",
     );
     expect(EMAIL_SENDER_ENTITY).toBe("zk0 Robotics, Inc.");
-  });
-
-  it("EMAIL_POSTAL_ADDRESS still contains pending fails when VERCEL_ENV is production", () => {
-    expect(EMAIL_POSTAL_ADDRESS).toMatch(/pending/i);
-    expect(() =>
-      assertProductionPostalAddress(EMAIL_POSTAL_ADDRESS, "production"),
-    ).toThrow(/pending/);
-    expect(() =>
-      assertProductionPostalAddress(EMAIL_POSTAL_ADDRESS, "preview"),
-    ).not.toThrow();
-    expect(() =>
-      assertProductionPostalAddress(EMAIL_POSTAL_ADDRESS, undefined),
-    ).not.toThrow();
+    expect(EMAIL_POSTAL_ADDRESS).toBe(
+      "2235 E 6th St, Suite 101, Austin, TX 78702",
+    );
   });
 });
 

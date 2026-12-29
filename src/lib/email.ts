@@ -2,21 +2,8 @@ import { SITE_URL } from "./site";
 
 export const EMAIL_SENDER_ENTITY = "zk0 Robotics, Inc.";
 
-/** MUST be replaced before production merge. */
-export const EMAIL_POSTAL_ADDRESS = "[POSTAL ADDRESS — pending Ivelin]";
-
-export function assertProductionPostalAddress(
-  address: string = EMAIL_POSTAL_ADDRESS,
-  vercelEnv: string | undefined = process.env.VERCEL_ENV,
-): void {
-  if (vercelEnv === "production" && /pending/i.test(address)) {
-    throw new Error(
-      "EMAIL_POSTAL_ADDRESS still contains pending; replace before production",
-    );
-  }
-}
-
-assertProductionPostalAddress();
+export const EMAIL_POSTAL_ADDRESS =
+  "2235 E 6th St, Suite 101, Austin, TX 78702";
 
 export type EmailPayload = {
   to: string;
