@@ -25,7 +25,7 @@ describe("markdown", () => {
 
   it("unifies entity attribution in the inner-page footer", () => {
     expect(INNER_FOOTER_COPY).toBe(
-      "© 2026 CocoonHive LLC dba zk0. Built with Flower, LeRobot, and SmolVLA.",
+      "Built with Flower, LeRobot, and SmolVLA.",
     );
   });
 

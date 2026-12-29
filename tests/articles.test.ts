@@ -17,9 +17,7 @@ describe("insights articles", () => {
     expect(SITEMAP_PATHS).toContain("/privacy/");
   });
 
-  it("uses the unified CocoonHive LLC dba zk0 footer", () => {
-    expect(FOOTER_COPY).toBe(
-      "© 2026 CocoonHive LLC dba zk0. Built with Flower, LeRobot, and SmolVLA.",
-    );
+  it("uses the unified stack footer with no company name or copyright line", () => {
+    expect(FOOTER_COPY).toBe("Built with Flower, LeRobot, and SmolVLA.");
   });
 });
