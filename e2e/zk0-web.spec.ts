@@ -154,9 +154,12 @@ test("pre-launch polish: hardware youtube, status, insights, privacy, og", async
 
   await page.goto("/privacy/");
   await expect(page.getByRole("heading", { name: "Privacy" })).toBeVisible();
-  await expect(page.locator("body")).toContainText(
-    "zk0 Robotics, Inc. operates this site and is responsible for the information collected through it. Questions: operators@zk0.bot.",
-  );
+  await expect(page.locator("body")).toContainText("Effective December 29, 2026.");
+  await expect(page.locator("body")).toContainText("operators@zk0.bot");
+  await expect(page.locator("body")).toContainText("Vercel");
+  await expect(page.locator("body")).toContainText("Neon");
+  await expect(page.locator("body")).toContainText("Resend");
+  await expect(page.locator("body")).toContainText("Google Analytics");
   await expect(page.locator("body")).toContainText("double opt-in");
   await expect(page.locator("body")).toContainText("Google Analytics (GA4)");
   await expect(page.locator("body")).toContainText(

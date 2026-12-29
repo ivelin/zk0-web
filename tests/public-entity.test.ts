@@ -32,18 +32,21 @@ describe("public copy", () => {
     expect(FOOTER_COPY).toBe("Built with Flower, LeRobot, and SmolVLA.");
   });
 
-  it("names zk0 Robotics, Inc. as operator with a single contact email", () => {
+  it("privacy page names processors and contact, not a person or former entity", () => {
     const src = fs.readFileSync(
       path.join(ROOT, "src", "app", "privacy", "page.tsx"),
       "utf8",
     );
-    expect(src).toContain(
-      '"How zk0 Robotics, Inc. collects and uses information on zk0.bot."',
-    );
-    expect(src).toContain(
-      "zk0 Robotics, Inc. operates this site and is responsible for the information collected through it. Questions: <a href=\"mailto:operators@zk0.bot\">operators@zk0.bot</a>.",
-    );
-    expect(src.match(/operators@zk0\.bot/g)?.length).toBe(2);
+    const htmlMatch = src.match(/const HTML = `([\s\S]*?)`;/);
+    const html = htmlMatch?.[1] ?? "";
+    expect(src).toContain('"How zk0.bot collects and uses information."');
+    expect(html).not.toMatch(/Ivelin|CocoonHive|the zk0 project/i);
+    expect(html).toContain("Vercel");
+    expect(html).toContain("Neon");
+    expect(html).toContain("Resend");
+    expect(html).toContain("Google Analytics");
+    expect(html).toContain("operators@zk0.bot");
+    expect(html).toContain("Effective");
   });
 });
 

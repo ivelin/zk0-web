@@ -3,8 +3,7 @@ import { MarkdownPage } from "@/components/MarkdownPage";
 import { PAGE_OG_IMAGE, socialImages } from "@/lib/og";
 import { SITE_URL } from "@/lib/site";
 
-const DESCRIPTION =
-  "How zk0 Robotics, Inc. collects and uses information on zk0.bot.";
+const DESCRIPTION = "How zk0.bot collects and uses information.";
 
 export function generateMetadata(): Metadata {
   const og = PAGE_OG_IMAGE["/privacy/"];
@@ -22,11 +21,23 @@ export function generateMetadata(): Metadata {
 
 const HTML = `<p><a href="/">&larr; Back to zk0.bot</a></p>
 <h1>Privacy</h1>
-<p>zk0 Robotics, Inc. operates this site and is responsible for the information collected through it. Questions: <a href="mailto:operators@zk0.bot">operators@zk0.bot</a>.</p>
-<h2>Newsletter</h2>
-<p>If you subscribe, we collect your email address through double opt-in. We process that address with Resend solely to send zk0 updates. Every email includes a one-click unsubscribe link.</p>
-<h2>Website analytics</h2>
-<p>We may use optional Google Analytics (GA4). It is active only when configured, and it is used only for aggregate traffic measurement. We do not use it for ad targeting.</p>
+<p>Effective December 29, 2026.</p>
+<p>Questions about this site or the information collected through it: <a href="mailto:operators@zk0.bot">operators@zk0.bot</a>.</p>
+<h2>What we collect</h2>
+<ul>
+<li><strong>Newsletter:</strong> if you subscribe, your email address, whether you confirmed, and when you subscribed or unsubscribed. Signup uses double opt-in.</li>
+<li><strong>Website analytics:</strong> if analytics is turned on, Google Analytics (GA4) records pages viewed, approximate location, and device and browser details using cookies. We use it only for aggregate traffic measurement, not for ad targeting.</li>
+<li><strong>Server logs:</strong> our hosting provider records standard request data such as IP address, browser user agent, and the page requested.</li>
+</ul>
+<h2>Services that receive it</h2>
+<ul>
+<li><strong>Vercel</strong> hosts the site and keeps server logs.</li>
+<li><strong>Neon</strong> stores newsletter subscriptions in a Postgres database.</li>
+<li><strong>Resend</strong> sends newsletter and confirmation emails.</li>
+<li><strong>Google Analytics</strong> measures aggregate site traffic.</li>
+</ul>
+<h2>Your choices</h2>
+<p>Every email includes a one-click unsubscribe link. To ask for a copy of your information or to have it deleted, email <a href="mailto:operators@zk0.bot">operators@zk0.bot</a>.</p>
 <h2>Local camera video</h2>
 <p>The homepage line &ldquo;Your camera video stays on your computer&rdquo; applies to local robot and node camera feeds during federated learning. It does not describe website analytics or newsletter signup.</p>`;
 
