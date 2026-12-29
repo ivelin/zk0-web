@@ -4,8 +4,7 @@ export const SITE_URL = (
 
 export const DEFAULT_OG = "/assets/og/home-og.png";
 
-export const FOOTER_COPY =
-  "© 2026 CocoonHive LLC dba zk0. Built with Flower, LeRobot, and SmolVLA.";
+export const FOOTER_COPY = "Built with Flower, LeRobot, and SmolVLA.";
 
 export const INNER_FOOTER_COPY = FOOTER_COPY;
 

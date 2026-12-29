@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { FOOTER_COPY } from "../src/lib/site";
 
 test("homepage featured article, theme, newsletter, and get-zk0bot.sh", async ({
   page,
@@ -50,7 +51,8 @@ test("homepage featured article, theme, newsletter, and get-zk0bot.sh", async ({
     .first()
     .textContent();
   expect(jsonLd).toContain('"@type":"Organization"');
-  expect(jsonLd).toContain('"legalName":"CocoonHive LLC dba zk0"');
+  expect(jsonLd).toContain('"name":"zk0"');
+  expect(jsonLd).not.toContain("legalName");
   expect(jsonLd).toContain('"@type":"WebSite"');
   expect(jsonLd).toContain('"@type":"SoftwareSourceCode"');
   expect(pageErrors, pageErrors.map((e) => e.message).join("\n")).toHaveLength(0);
@@ -125,9 +127,7 @@ test("pre-launch polish: hardware youtube, status, insights, privacy, og", async
     page.getByRole("link", { name: "Node operators guide" }),
   ).toHaveAttribute("href", "/docs/node-operators/");
 
-  await expect(page.locator(".z-footer")).toContainText(
-    "© 2026 CocoonHive LLC dba zk0. Built with Flower, LeRobot, and SmolVLA.",
-  );
+  await expect(page.locator(".z-footer")).toContainText(FOOTER_COPY);
   await expect(page.locator(".z-footer a[href='/privacy/']").first()).toBeVisible();
 
   const homeHtml = await page.content();
@@ -154,7 +154,12 @@ test("pre-launch polish: hardware youtube, status, insights, privacy, og", async
 
   await page.goto("/privacy/");
   await expect(page.getByRole("heading", { name: "Privacy" })).toBeVisible();
-  await expect(page.locator("body")).toContainText("CocoonHive LLC dba zk0");
+  await expect(page.locator("body")).toContainText("Effective December 29, 2026.");
+  await expect(page.locator("body")).toContainText("operators@zk0.bot");
+  await expect(page.locator("body")).toContainText("Vercel");
+  await expect(page.locator("body")).toContainText("Neon");
+  await expect(page.locator("body")).toContainText("Resend");
+  await expect(page.locator("body")).toContainText("Google Analytics");
   await expect(page.locator("body")).toContainText("double opt-in");
   await expect(page.locator("body")).toContainText("Google Analytics (GA4)");
   await expect(page.locator("body")).toContainText(
@@ -163,9 +168,7 @@ test("pre-launch polish: hardware youtube, status, insights, privacy, og", async
   await expect(page.locator("body")).toContainText(
     "does not describe website analytics or newsletter signup",
   );
-  await expect(page.locator(".site-footer")).toContainText(
-    "© 2026 CocoonHive LLC dba zk0. Built with Flower, LeRobot, and SmolVLA.",
-  );
+  await expect(page.locator(".site-footer")).toContainText(FOOTER_COPY);
 
   const ogHome = await page.goto("/assets/og/home-og.png");
   expect(ogHome?.status()).toBe(200);

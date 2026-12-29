@@ -4,6 +4,8 @@ import {
   confirmationEmail,
   isMockEmail,
   sendEmail,
+  EMAIL_POSTAL_ADDRESS,
+  EMAIL_SENDER_ENTITY,
 } from "@/lib/email";
 import { isValidEmail, sha256 } from "@/lib/crypto";
 
@@ -85,8 +87,7 @@ describe("email", () => {
       "https://zk0.bot/newsletter/unsubscribe/?token=unsub-token";
     const listUnsubscribeUrl =
       "https://zk0.bot/api/newsletter/unsubscribe/?token=unsub-token";
-    const postal =
-      "CocoonHive LLC dba zk0 · 2235 E 6th St, Suite 101, Austin, TX 78702";
+    const postal = `${EMAIL_SENDER_ENTITY} · ${EMAIL_POSTAL_ADDRESS}`;
     expect(mail.html).toContain(confirmUrl);
     expect(mail.text).toContain(confirmUrl);
     expect(mail.html).toContain("/newsletter/unsubscribe/?token=");
@@ -103,6 +104,13 @@ describe("email", () => {
     expect(mail.headers!["List-Unsubscribe"]).toBe(`<${listUnsubscribeUrl}>`);
     expect(mail.headers!["List-Unsubscribe-Post"]).toBe(
       "List-Unsubscribe=One-Click",
+    );
+    expect(postal).toBe(
+      "zk0 Robotics, Inc. · 2235 E 6th St, Suite 101, Austin, TX 78702",
+    );
+    expect(EMAIL_SENDER_ENTITY).toBe("zk0 Robotics, Inc.");
+    expect(EMAIL_POSTAL_ADDRESS).toBe(
+      "2235 E 6th St, Suite 101, Austin, TX 78702",
     );
   });
 });
