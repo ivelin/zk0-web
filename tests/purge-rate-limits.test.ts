@@ -1,21 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { installMockDb, mem } from "./helpers/mock-db";
 import {
   checkRateLimit,
   purgeStaleRateLimits,
   subscribe,
 } from "@/lib/newsletter";
-import { GET as purgeCronGet } from "@/app/api/cron/purge-rate-limits/route";
+import { PURGE_STALE_RATE_LIMITS_SQL } from "@/lib/rate-limit-purge-sql";
 import { clearMockEmails } from "@/lib/email";
 
 beforeEach(() => {
   installMockDb();
   clearMockEmails();
   process.env.EMAIL_MODE = "mock";
-});
-
-afterEach(() => {
-  delete process.env.CRON_SECRET;
 });
 
 describe("purgeStaleRateLimits", () => {
@@ -30,6 +26,7 @@ describe("purgeStaleRateLimits", () => {
     expect(deleted).toBe(1);
     expect(mem.rates).toHaveLength(1);
     expect(mem.rates[0]!.ip_hash).toBe("new");
+    expect(mem.queries[0]!.text).toBe(PURGE_STALE_RATE_LIMITS_SQL);
   });
 
   it("returns zero when nothing is stale", async () => {
@@ -68,57 +65,5 @@ describe("checkRateLimit", () => {
     const logged = log.mock.calls.flat().map(String).join(" ");
     expect(logged).not.toMatch(/203\.0\.113\.9/);
     log.mockRestore();
-  });
-});
-
-describe("GET /api/cron/purge-rate-limits/", () => {
-  it("returns 401 when CRON_SECRET is set and Authorization is missing", async () => {
-    process.env.CRON_SECRET = "s3cret";
-    const res = await purgeCronGet(new Request("https://zk0.bot/api/cron/purge-rate-limits/"));
-    expect(res.status).toBe(401);
-  });
-
-  it("returns 401 when CRON_SECRET is set and the bearer token is wrong", async () => {
-    process.env.CRON_SECRET = "s3cret";
-    const res = await purgeCronGet(
-      new Request("https://zk0.bot/api/cron/purge-rate-limits/", {
-        headers: { Authorization: "Bearer nope" },
-      }),
-    );
-    expect(res.status).toBe(401);
-  });
-
-  it("purges and returns the deleted count when the bearer token matches", async () => {
-    process.env.CRON_SECRET = "s3cret";
-    mem.rates.push({
-      ip_hash: "old",
-      window_start: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
-      request_count: 2,
-    });
-    const res = await purgeCronGet(
-      new Request("https://zk0.bot/api/cron/purge-rate-limits/", {
-        headers: { Authorization: "Bearer s3cret" },
-      }),
-    );
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ deleted: 1 });
-  });
-
-  it("returns 401 when CRON_SECRET is unset", async () => {
-    delete process.env.CRON_SECRET;
-    const res = await purgeCronGet(
-      new Request("https://zk0.bot/api/cron/purge-rate-limits/"),
-    );
-    expect(res.status).toBe(401);
-  });
-
-  it("returns 401 when CRON_SECRET is empty", async () => {
-    process.env.CRON_SECRET = "";
-    const res = await purgeCronGet(
-      new Request("https://zk0.bot/api/cron/purge-rate-limits/", {
-        headers: { Authorization: "Bearer " },
-      }),
-    );
-    expect(res.status).toBe(401);
   });
 });

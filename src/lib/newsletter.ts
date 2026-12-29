@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { query, withClient } from "./db";
 import { generateToken, hashIp, isValidEmail, sha256 } from "./crypto";
 import { confirmationEmail, sendEmail } from "./email";
+import { PURGE_STALE_RATE_LIMITS_SQL } from "./rate-limit-purge-sql";
 
 export const RATE_LIMIT_MAX = 5;
 export const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -16,9 +17,7 @@ function windowStart(now = Date.now()): Date {
 }
 
 export async function purgeStaleRateLimits(): Promise<number> {
-  const result = await query(
-    `delete from newsletter_rate_limits where window_start < now() - interval '24 hours'`,
-  );
+  const result = await query(PURGE_STALE_RATE_LIMITS_SQL);
   return result.rowCount ?? 0;
 }
 
