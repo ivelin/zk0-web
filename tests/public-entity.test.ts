@@ -31,6 +31,20 @@ describe("public copy", () => {
     expect(match?.[1]).toBe(FOOTER_COPY);
     expect(FOOTER_COPY).toBe("Built with Flower, LeRobot, and SmolVLA.");
   });
+
+  it("names zk0 Robotics, Inc. as operator with a single contact email", () => {
+    const src = fs.readFileSync(
+      path.join(ROOT, "src", "app", "privacy", "page.tsx"),
+      "utf8",
+    );
+    expect(src).toContain(
+      '"How zk0 Robotics, Inc. collects and uses information on zk0.bot."',
+    );
+    expect(src).toContain(
+      "zk0 Robotics, Inc. operates this site and is responsible for the information collected through it. Questions: <a href=\"mailto:operators@zk0.bot\">operators@zk0.bot</a>.",
+    );
+    expect(src.match(/operators@zk0\.bot/g)?.length).toBe(2);
+  });
 });
 
 describe("no former entity name in public trees", () => {
