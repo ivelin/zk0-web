@@ -8,7 +8,12 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
-      include: ["src/lib/**", "src/app/api/**", "src/app/get-zk0bot.sh/**"],
+      include: [
+        "src/lib/**",
+        "src/app/api/**",
+        "src/app/get-zk0bot.sh/**",
+        "neon/purge/**",
+      ],
       thresholds: {
         lines: 80,
         branches: 80,

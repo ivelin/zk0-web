@@ -28,6 +28,8 @@ const HTML = `<p><a href="/">&larr; Back to zk0.bot</a></p>
 <li><strong>Newsletter:</strong> if you subscribe, your email address, whether you confirmed, and when you subscribed or unsubscribed. Signup uses double opt-in.</li>
 <li><strong>Website analytics:</strong> if analytics is turned on, Google Analytics (GA4) records pages viewed, approximate location, and device and browser details using cookies. We use it only for aggregate traffic measurement, not for ad targeting.</li>
 <li><strong>Server logs:</strong> our hosting provider records standard request data such as IP address, browser user agent, and the page requested.</li>
+<li><strong>Signup protection:</strong> when you subscribe, we store a one-way hash of your IP address, not the address itself, to limit repeated or abusive signups. We delete it within 2 days.</li>
+<li><strong>Embedded video:</strong> the homepage shows a YouTube video preview image, so YouTube receives your IP address and browser details when the page loads. The video plays only if you click it.</li>
 </ul>
 <h2>Services that receive it</h2>
 <ul>
@@ -35,6 +37,7 @@ const HTML = `<p><a href="/">&larr; Back to zk0.bot</a></p>
 <li><strong>Neon</strong> stores newsletter subscriptions in a Postgres database.</li>
 <li><strong>Resend</strong> sends newsletter and confirmation emails.</li>
 <li><strong>Google Analytics</strong> measures aggregate site traffic.</li>
+<li><strong>YouTube (Google)</strong> serves the homepage video preview image and the video if you play it. <a href="https://policies.google.com/privacy">Google's privacy policy</a> applies.</li>
 </ul>
 <h2>Your choices</h2>
 <p>Every email includes a one-click unsubscribe link. To ask for a copy of your information or to have it deleted, email <a href="mailto:operators@zk0.bot">operators@zk0.bot</a>.</p>

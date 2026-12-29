@@ -17,6 +17,7 @@ export const mem = {
   subs: [] as Sub[],
   rates: [] as Rate[],
   queries: [] as { text: string; params?: unknown[] }[],
+  purgeThrows: false,
 };
 
 function rowCount(n: number) {
@@ -27,11 +28,31 @@ export function resetMem() {
   mem.subs.length = 0;
   mem.rates.length = 0;
   mem.queries.length = 0;
+  mem.purgeThrows = false;
 }
 
 function handleQuery(text: string, params: unknown[] = []) {
   mem.queries.push({ text, params });
   const sql = text.replace(/\s+/g, " ").trim().toLowerCase();
+
+  if (sql.startsWith("delete from newsletter_rate_limits")) {
+    if (mem.purgeThrows) {
+      throw new Error("purge failed");
+    }
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    const kept: Rate[] = [];
+    let deleted = 0;
+    for (const row of mem.rates) {
+      if (new Date(row.window_start).getTime() < cutoff) {
+        deleted += 1;
+      } else {
+        kept.push(row);
+      }
+    }
+    mem.rates.length = 0;
+    mem.rates.push(...kept);
+    return { ...rowCount(deleted), command: "DELETE" };
+  }
 
   if (sql.startsWith("insert into newsletter_rate_limits")) {
     const ip = String(params[0]);
