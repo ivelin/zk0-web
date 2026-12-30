@@ -2,7 +2,9 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 
 const VIEWER_PATH = "/assets/tx101-viewer/";
 const POSTER_PATH = "/assets/tx101-viewer/poster-iso.png";
+const XRAY_MP4_PATH = "/assets/tx101-viewer/assets/tx101-rc2-xray-eg4gmfqc.mp4";
 const HEADING = "TX-101 RC2 assembly task — live MuJoCo engine";
+const FALLBACK_TEXT = "The physics engine failed to load";
 
 function contentTypeFor(path: string): string | null {
   if (path.endsWith(".wasm")) return "application/wasm";
@@ -46,6 +48,14 @@ async function assertAsset(
   }
 }
 
+function pathnameOf(url: string): string {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return url;
+  }
+}
+
 function attachLoadGuards(page: Page) {
   const pageErrors: Error[] = [];
   const consoleErrors: string[] = [];
@@ -57,10 +67,9 @@ function attachLoadGuards(page: Page) {
   page.on("requestfailed", (req) => {
     const url = req.url();
     if (url.startsWith("blob:") || url.startsWith("data:")) return;
-    // Chromium aborts <video preload="metadata"> after headers; the GET
-    // contract still asserts the mp4 returns 200.
+    // Chromium aborts this exact <video preload="metadata"> after headers.
     const err = req.failure()?.errorText || "failed";
-    if (url.endsWith(".mp4") && err.includes("ERR_ABORTED")) return;
+    if (pathnameOf(url) === XRAY_MP4_PATH && err.includes("ERR_ABORTED")) return;
     failedRequests.push(`${err} ${url}`);
   });
   page.on("response", (res) => {
@@ -79,6 +88,25 @@ function expectCleanLoad(
   expect(pageErrors, pageErrors.map((e) => e.message).join("\n")).toHaveLength(0);
   expect(consoleErrors, consoleErrors.join("\n")).toHaveLength(0);
   expect(failedRequests, failedRequests.join("\n")).toHaveLength(0);
+}
+
+async function assertLiveCanvas(page: Page) {
+  const viewport = page.getByRole("region", { name: "Live simulation viewport" });
+  const canvas = viewport.locator("canvas").first();
+  await expect(canvas).toBeAttached({ timeout: 25_000 });
+  await expect(canvas).toBeVisible();
+  const size = await canvas.evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const r = c.getBoundingClientRect();
+    return { w: c.width, h: c.height, rw: Math.round(r.width), rh: Math.round(r.height) };
+  });
+  expect(size.w, "canvas width").toBeGreaterThan(0);
+  expect(size.h, "canvas height").toBeGreaterThan(0);
+  expect(size.rw, "canvas layout width").toBeGreaterThan(0);
+  expect(size.rh, "canvas layout height").toBeGreaterThan(0);
+  // Printed in the Playwright list reporter so CI shows the canvas attached.
+  console.log(`tx101 canvas attached ${size.w}x${size.h} css=${size.rw}x${size.rh}`);
+  return canvas;
 }
 
 test("tx101 viewer assets return 200 with expected content types", async ({
@@ -105,7 +133,7 @@ test("tx101 viewer assets return 200 with expected content types", async ({
   expect(assets.some((p) => p.endsWith(".css"))).toBeTruthy();
   expect(assets.some((p) => p.endsWith(".wasm"))).toBeTruthy();
   expect(assets.filter((p) => p.endsWith(".png")).length).toBeGreaterThanOrEqual(2);
-  expect(assets.some((p) => p.endsWith(".mp4"))).toBeTruthy();
+  expect(assets).toContain(XRAY_MP4_PATH);
 
   for (const assetPath of assets) {
     await assertAsset(request, assetPath, {
@@ -118,6 +146,7 @@ test("tx101 viewer assets return 200 with expected content types", async ({
 });
 
 test("tx101 viewer page, poster, canvas, and controls", async ({ page, request }) => {
+  test.setTimeout(90_000);
   const guards = attachLoadGuards(page);
 
   const nav = await page.goto(VIEWER_PATH, { waitUntil: "domcontentloaded" });
@@ -128,12 +157,14 @@ test("tx101 viewer page, poster, canvas, and controls", async ({ page, request }
 
   const poster = await request.get(POSTER_PATH);
   expect(poster.status()).toBe(200);
-  const video = page.locator("video[aria-label='Recorded certified x-ray render of the TX-101 RC2 branch-A run']");
+  const video = page.locator(
+    "video[aria-label='Recorded certified x-ray render of the TX-101 RC2 branch-A run']",
+  );
   await expect(video).toBeVisible();
-  const posterOk = await video.evaluate((el) => {
+  const posterOk = await video.evaluate((el, mp4Path) => {
     const v = el as HTMLVideoElement;
-    return Boolean(v.poster) && v.poster.includes("tx101-rc2-iso");
-  });
+    return Boolean(v.poster) && v.poster.includes("tx101-rc2-iso") && v.src.includes(mp4Path);
+  }, XRAY_MP4_PATH);
   expect(posterOk).toBeTruthy();
   const isoImg = await page.evaluate(async () => {
     const v = document.querySelector("video");
@@ -144,50 +175,33 @@ test("tx101 viewer page, poster, canvas, and controls", async ({ page, request }
     return { ok: img.naturalWidth > 0, w: img.naturalWidth };
   });
   expect(isoImg.ok, "video poster image did not decode").toBeTruthy();
+  await expect
+    .poll(async () => video.evaluate((el) => (el as HTMLVideoElement).readyState), {
+      timeout: 15_000,
+    })
+    .toBeGreaterThanOrEqual(2);
 
-  const viewport = page.getByRole("region", { name: "Live simulation viewport" });
-  await expect(viewport.locator("div").first()).toBeVisible();
+  await assertLiveCanvas(page);
+  await expect(page.getByText(FALLBACK_TEXT)).toHaveCount(0);
 
-  // Wasm/WebGL init is the flaky part in headless CI. Wait for a canvas when
-  // SwiftShader works; otherwise stop at the stable DOM (heading + controls).
-  const canvas = viewport.locator("canvas");
-  const canvasAppeared = await canvas
-    .first()
-    .waitFor({ state: "attached", timeout: 25_000 })
-    .then(() => true)
-    .catch(() => false);
-
-  if (canvasAppeared) {
-    await expect(canvas.first()).toBeVisible();
-    const size = await canvas.first().evaluate((el) => {
-      const c = el as HTMLCanvasElement;
-      const r = c.getBoundingClientRect();
-      return { w: c.width, h: c.height, rw: r.width, rh: r.height };
-    });
-    expect(size.w).toBeGreaterThan(0);
-    expect(size.h).toBeGreaterThan(0);
-    expect(size.rw).toBeGreaterThan(0);
-    expect(size.rh).toBeGreaterThan(0);
-    await expect(page.getByText("The physics engine failed to load")).toHaveCount(0);
-
-    const play = page.getByRole("button", { name: /Play simulation|Pause simulation/ });
-    await expect(play).toBeEnabled({ timeout: 5_000 });
-    const before = await play.getAttribute("aria-label");
-    await play.click();
-    const after = await play.getAttribute("aria-label");
-    expect(after).not.toBe(before);
-  }
+  const play = page.getByRole("button", { name: /Play simulation|Pause simulation/ });
+  await expect(play).toBeEnabled({ timeout: 5_000 });
+  const before = await play.getAttribute("aria-label");
+  // Native click: SwiftShader's rAF loop keeps Playwright from seeing a "stable" target.
+  await play.evaluate((el) => (el as HTMLButtonElement).click());
+  const after = await play.getAttribute("aria-label");
+  expect(after).not.toBe(before);
 
   const motorB = page.getByRole("group", { name: "Motor branch" }).getByRole("button", {
     name: /B ·/,
   });
-  await motorB.click();
+  await motorB.evaluate((el) => (el as HTMLButtonElement).click());
   await expect(motorB).toHaveAttribute("aria-pressed", "true");
 
   const camFront = page.getByRole("group", { name: "Camera view" }).getByRole("button", {
     name: "Front",
   });
-  await camFront.click();
+  await camFront.evaluate((el) => (el as HTMLButtonElement).click());
   await expect(camFront).toHaveAttribute("aria-pressed", "true");
 
   const opacity = page.getByRole("slider", { name: "Shell opacity" });
@@ -197,6 +211,18 @@ test("tx101 viewer page, poster, canvas, and controls", async ({ page, request }
   expectCleanLoad(guards.pageErrors, guards.consoleErrors, guards.failedRequests);
 });
 
+test("tx101 viewer shows fallback when wasm returns 500", async ({ page }) => {
+  await page.route("**/assets/tx101-viewer/assets/*.wasm", (route) =>
+    route.fulfill({ status: 500, body: "wasm failed", contentType: "text/plain" }),
+  );
+  await page.goto(VIEWER_PATH, { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { level: 1, name: HEADING })).toBeVisible();
+  await expect(page.getByText(FALLBACK_TEXT)).toBeVisible({ timeout: 25_000 });
+  await expect(
+    page.getByRole("region", { name: "Live simulation viewport" }).locator("canvas"),
+  ).toHaveCount(0);
+});
+
 test("tx101 viewer does not overflow at 375px", async ({ page }) => {
   const guards = attachLoadGuards(page);
   await page.setViewportSize({ width: 375, height: 800 });
@@ -204,6 +230,7 @@ test("tx101 viewer does not overflow at 375px", async ({ page }) => {
   expect(nav?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1, name: HEADING })).toBeVisible();
   await expect(page.getByRole("region", { name: "Live simulation viewport" })).toBeVisible();
+  await assertLiveCanvas(page);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth <= window.innerWidth + 1,
   );
